@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  tarantool:
+    image: tarantool/tarantool:3.2
+    container_name: kv_tarantool
+    environment:
+      - TARANTOOL_USER=${TARANTOOL_USER:-app_user}
+      - TARANTOOL_PASSWORD=${TARANTOOL_PASSWORD:-password}
+    ports:
+      - "3301:3301"
+    volumes:
+      - ./init.lua:/opt/tarantool/init.lua
+    command: tarantool /opt/tarantool/init.lua

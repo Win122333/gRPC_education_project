@@ -1,0 +1,6 @@
+tarantool:
+  host: ${TARANTOOL_HOST:localhost}
+  port: ${TARANTOOL_PORT:3301}
+  user: ${TARANTOOL_USER:app_user}
+  password: ${TARANTOOL_PASSWORD:pass}
+  space: KV
