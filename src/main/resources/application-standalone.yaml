@@ -11,6 +11,6 @@ grpc:
       enabled: true
   server:
     security:
-      enabled: true
-      certificateChain: classpath:cert/server.crt
-      privateKey: classpath:cert/server.pem
+      enabled: false
+app:
+  generate-data: false
