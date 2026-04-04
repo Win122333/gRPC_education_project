@@ -4,3 +4,13 @@ tarantool:
   user: ${TARANTOOL_USER:app_user}
   password: ${TARANTOOL_PASSWORD:pass}
   space: KV
+
+grpc:
+  metrics:
+    server:
+      enabled: true
+  server:
+    security:
+      enabled: true
+      certificateChain: classpath:cert/server.crt
+      privateKey: classpath:cert/server.pem
