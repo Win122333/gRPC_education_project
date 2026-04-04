@@ -1,23 +1,20 @@
 package vk.chulkov.service;
 
+import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
-import io.tarantool.client.crud.Condition;
-import io.tarantool.client.crud.TarantoolCrudClient;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.server.service.GrpcService;
-import org.springframework.beans.factory.annotation.Value;
+import vk.chulkov.entity.KvEntity;
+import vk.chulkov.exception.KvDeleteException;
 import vk.chulkov.kv.grpc.*;
+import vk.chulkov.repository.KvRepository;
 
-import java.util.Arrays;
-import java.util.List;
-
+@Slf4j
 @GrpcService
 @RequiredArgsConstructor
 public class KvServiceImpl extends KvServiceGrpc.KvServiceImplBase {
-
-    private final TarantoolCrudClient tarantoolClient;
-
-    @Value("${tarantool.space:KV}") private String space;
+    private final KvRepository repository;
 
     @Override
     public void put(
@@ -25,17 +22,22 @@ public class KvServiceImpl extends KvServiceGrpc.KvServiceImplBase {
             StreamObserver<PutResponse> responseObserver
     ) {
         String key = request.getKey();
-        byte[] arr = request.hasValue() ? request.getValue().toByteArray() : null;
-        List<Object> row = Arrays.asList(key, arr);
+        try {
+            byte[] value = request.hasValue() ? request.getValue().toByteArray() : null;
+            repository.save(key, value);
+            responseObserver.onNext(PutResponse.newBuilder()
+                    .setSuccess(true)
+                    .build());
+            responseObserver.onCompleted();
 
-        tarantoolClient.space(space)
-                .replace(row)
-                .join();
+            log.info("Запрос PUT для ключа '{}' успешно обработан", key);
+        } catch (Exception e) {
+            log.error("Критическая ошибка при сохранении ключа '{}': {}", key, e.getMessage(), e);
 
-        responseObserver.onNext(PutResponse.newBuilder()
-                        .setSuccess(true)
-                .build());
-        responseObserver.onCompleted();
+            responseObserver.onError(Status.INTERNAL
+                    .withDescription("Внутренняя ошибка сервера при сохранении в БД")
+                    .asRuntimeException());
+        }
     }
 
     @Override
@@ -45,9 +47,25 @@ public class KvServiceImpl extends KvServiceGrpc.KvServiceImplBase {
     ) {
         String key = request.getKey();
 
-//        tarantoolClient.space(space)
-//                .delete()
-//                .join();
+        try {
+            repository.delete(key);
+            responseObserver.onNext(DeleteResponse.newBuilder()
+                            .setSuccess(true)
+                    .build());
+            responseObserver.onCompleted();
+        }
+        catch (KvDeleteException e) {
+            log.error("Ошибка при удалении несуществующего ключа {}: {}", request.getKey(), e.getMessage());
+            responseObserver.onError(Status.NOT_FOUND
+                            .withDescription(e.getMessage())
+                            .asRuntimeException());
+        }
+        catch (Exception e) {
+            log.error("Критическая ошибка БД при удалении ключа {}: {}", key, e.getMessage(), e);
+            responseObserver.onError(Status.INTERNAL
+                    .withDescription("Внутренняя ошибка сервера при обращении к БД")
+                    .asRuntimeException());
+        }
     }
 
     @Override
@@ -73,9 +91,12 @@ public class KvServiceImpl extends KvServiceGrpc.KvServiceImplBase {
     ) {
         String key = request.getKey();
 
-        var entity = tarantoolClient.space(space)
-                .get(key)
-                .join();
+        KvEntity entity = repository.getByKey(key);
+
+        responseObserver.onNext(GetResponse.newBuilder()
+                        .setKey(entity.getKey())
+                        .setValue()
+                .build());
 //        responseObserver.onNext(GetResponse.newBuilder()
 //                        .setKey(entity.get)
 //                .build()).onCompleted();

@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 import vk.chulkov.entity.KvEntity;
+import vk.chulkov.exception.KvDeleteException;
 import vk.chulkov.exception.KvNotFoundException;
 
 import java.util.Arrays;
@@ -71,7 +72,9 @@ public class KvRepository {
 
     public void delete(String key) {
         log.debug("Удаление записи по ключу: '{}'", key);
-        space.delete(Arrays.asList(key)).join();
+        var result = space.delete(Arrays.asList(key)).join().get();
+        if (result.isEmpty())
+            throw new KvDeleteException("Не удалось удалить по ключу " + key);
         log.debug("Операция удаления для ключа '{}' завершена", key);
     }
 
