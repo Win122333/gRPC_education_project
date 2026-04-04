@@ -85,7 +85,7 @@ public class KvRepository {
                         Arrays.asList(keyFrom),
                         SelectOptions.builder()
                                 .withIterator(BoxIterator.GE)
-                                .withLimit(1000)
+                                .withLimit(100)
                                 .build(),
                         KvEntity.class
                 ).join().get().stream()

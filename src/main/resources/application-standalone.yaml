@@ -13,7 +13,7 @@ grpc:
     security:
       enabled: false
 app:
-  generate-data: true
+  generate-data: false
 
 management:
   health:

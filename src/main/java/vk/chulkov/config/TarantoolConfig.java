@@ -1,10 +1,7 @@
 package vk.chulkov.config;
 
-import io.tarantool.client.TarantoolClient;
 import io.tarantool.client.box.TarantoolBoxClient;
 import io.tarantool.client.box.TarantoolBoxSpace;
-import io.tarantool.client.crud.TarantoolCrudClient;
-import io.tarantool.client.factory.TarantoolBoxClientBuilder;
 import io.tarantool.client.factory.TarantoolFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
