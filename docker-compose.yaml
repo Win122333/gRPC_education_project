@@ -12,3 +12,27 @@ services:
     volumes:
       - ./init.lua:/opt/tarantool/init.lua
     command: tarantool /opt/tarantool/init.lua
+
+  gRPCProject-metrics:
+    image: victoriametrics/victoria-metrics:v1.93.12
+    container_name: gRPCProject-metrics
+    ports:
+      - "8428:8428"
+    volumes:
+      - ./config/victoria-metrics/promscrape.yaml:/promscrape.yaml
+      - ./data/victoria:/victoria-metrics-data
+    command:
+      - "-promscrape.config=/promscrape.yaml"
+    restart: always
+
+  gRPCProject-grafana:
+    image: grafana/grafana:10.2.4
+    container_name: gRPCProject-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-storage:/var/lib/grafana
+    restart: always
+
+volumes:
+  grafana-storage:

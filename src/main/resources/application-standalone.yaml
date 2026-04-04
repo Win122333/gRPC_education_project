@@ -13,4 +13,20 @@ grpc:
     security:
       enabled: false
 app:
-  generate-data: false
+  generate-data: true
+
+management:
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - prometheus
+
+server:
+  port: 8080
